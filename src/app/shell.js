@@ -21,6 +21,7 @@ import {crops} from '../studio/view.js'
 import {bodyParams,bodyBlend,customBody,surveyPanel} from './body-panel.js'
 import {partsPanel,posePanel,stylePanel} from './parts.js'
 import {headPanel} from './face-panel.js'
+import {translate} from '../i18n/index.js'
 export function pages(ctx){
   const epic=ctx.s.engine==='epic'
   return {
@@ -211,7 +212,8 @@ export function shell(ctx){
       const list=saveList?ctx.saved.map(p=>({id:p.id,label:p.state.name,img:p.thumb,saved:p})):
         presetsFor(ctx.s.engine).map(k=>({id:k,label:labelOf(k)}))
       for(const {id,label,img,saved} of list){
-        if(ctx.query&&!label.toLowerCase().includes(ctx.query.toLowerCase())&&!id.toLowerCase().includes(ctx.query.toLowerCase()))continue
+        const terms=saved?[label,id]:[label,id,translate(label)]
+        if(ctx.query&&!terms.some(term=>term.toLowerCase().includes(ctx.query.toLowerCase())))continue
         const pic=div('preset-picture',span('tick-mark',icon('Check',12)))
         const preview=saved?img:thumbnail(id,ctx.s.engine)
         if(preview){
@@ -221,6 +223,7 @@ export function shell(ctx){
           pic.prepend(photo)
         }
         const btn=pressed(attr(h('button','preset',pic,span('preset-name',label)),{'aria-label':label,title:label}),saveList?ctx.saveId===id:ctx.s.preset===id&&!ctx.s.attachments.body)
+        if(saved)btn.translate=false
         if(!saved&&isRigged(ctx.s)){btn.disabled=true;btn.title=lockMessage}
         btn.dataset.key=id
         btn.onclick=()=>ctx.loadCard(id,saved)
@@ -277,7 +280,7 @@ export function shell(ctx){
     status.hidden=ctx.comparing||!status.textContent
     pressed(drawer,gallery.offsetWidth>0)
     pressed(props,inspector.root.offsetWidth>0)
-    const pose=$('select[aria-label=Pose]',editor)
+    const pose=$('.rail-footer select',editor)
     if(pose){
       if(ctx.s.pose==='sitting'&&!pose.querySelector('option[value="sitting"]')){
         pose.add(attr(new Option(ctx.body.poses.sitting,'sitting'),{hidden:'',disabled:''}))

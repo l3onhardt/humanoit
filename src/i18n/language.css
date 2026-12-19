@@ -1,0 +1,29 @@
+.language-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.language-row .about-link { margin: 0; }
+.language-row select.language-picker,
+.modal-top select.language-picker {
+  appearance: auto;
+  flex: none;
+  width: auto;
+  height: 28px;
+  margin-left: auto;
+  padding: 0 6px;
+  border: 1px solid var(--pg-border-3);
+  border-radius: 6px;
+  background: var(--pg-panel);
+  color: var(--pg-text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+:lang(zh-CN) :is(.pg-welcome-start-title, .pg-welcome-section-label, .section-title, .pg-welcome-brand-sub) {
+  letter-spacing: normal;
+}

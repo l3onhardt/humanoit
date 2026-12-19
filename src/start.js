@@ -1,4 +1,6 @@
 import {startUsage} from './platform/web/usage.js'
+import {startLocalization} from './i18n/index.js'
+import './i18n/language.css'
 
 // Check for the licensed local pack before evaluating any dependent modules.
 // A standalone build must still explain what is needed without a failed boot.
@@ -10,6 +12,7 @@ const entries={
 }
 async function start(){
   const entry=document.querySelector('#app[data-entry]').dataset.entry
+  if(entry==='editor')startLocalization()
   const web=import.meta.env.MODE==='web'
   const editorReady=web&&entry==='editor'?startUsage():undefined
   if(web&&entry==='editor'){

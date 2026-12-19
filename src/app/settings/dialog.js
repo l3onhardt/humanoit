@@ -2,6 +2,7 @@ import {attr,button,div,h,icon,info,span} from '../ui.js'
 import {integrationPages} from '../api-keys.js'
 import {settingsSession} from './session.js'
 import {settingsPages} from './pages.js'
+import {languagePicker} from '../../i18n/index.js'
 import './settings.css'
 
 export function settingsDialog(ctx,start='editor'){
@@ -15,6 +16,7 @@ export function settingsDialog(ctx,start='editor'){
     onDismiss(){integrations.clear();session.cancel();dock?.restore()}})
   dialog.addEventListener('close',()=>pages.forEach(page=>page.dispose?.()),{once:true})
   const dismiss=dialog.querySelector('.modal-top button')
+  dismiss.before(languagePicker())
   dialog.querySelector('h2').prepend(icon('Settings'))
   const search=attr(h('input'),{type:'search',placeholder:'Search settings','aria-label':'Search settings',autocomplete:'off',spellcheck:false})
   const tree=attr(h('nav','settings-tree'),{'aria-label':'Settings categories'})
@@ -75,7 +77,10 @@ export function settingsDialog(ctx,start='editor'){
   function filter(){
     const words=search.value.trim().toLowerCase().split(/\s+/)
     for(const group of groups){
-      for(const page of group.pages)page.control.hidden=!words.every(w=>page.index.includes(w))
+      for(const page of group.pages){
+        const labels=(group.head.textContent+' '+page.panel.textContent).toLowerCase()
+        page.control.hidden=!words.every(w=>page.index.includes(w)||labels.includes(w))
+      }
       group.head.hidden=group.pages.every(p=>p.control.hidden)
       expand(group,!group.head.hidden&&(!!search.value||!group.collapsed))
     }

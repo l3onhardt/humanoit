@@ -1,4 +1,5 @@
 import {views,crops} from '../studio/view.js'
+import {updateLabel} from '../i18n/index.js'
 import {routines} from '../motion/routines.js'
 import {controlFinder} from './control-finder.js'
 import {referenceBoard} from './reference-board.js'
@@ -65,9 +66,9 @@ function studioPreview(ctx,host){
     },
     update(){
       const c=ctx.view.name(),id=angles.get(c)||'',label=crops[ctx.crop]||crops.full
-      if(name.textContent!==c)name.textContent=c
+      updateLabel(name,c)
       if(angleSelect.value!==id)angleSelect.value=id
-      if(area.textContent!==label)area.textContent=label
+      updateLabel(area,label)
       if(cropSelect.value!==ctx.crop)cropSelect.value=ctx.crop
       pressed(spin,ctx.view.spin)
     }
@@ -137,7 +138,7 @@ export function previewToolbar(ctx,stage,viewport,host,rack){
     const preparing=ctx.motion.dynamic&&ctx.motion.loading
     const live=ctx.motion.provisional
     const caption=live?'Dynamic · Live':preparing?'Preparing…':'Dynamic'
-    if(dynamic.lastElementChild.textContent!==caption)dynamic.lastElementChild.textContent=caption
+    updateLabel(dynamic.lastElementChild,caption)
     const busy=String(preparing||live)
     if(dynamic.getAttribute('aria-busy')!==busy)dynamic.setAttribute('aria-busy',busy)
     let tip=live?'Playing live while the final motion bakes · Click to cancel':ctx.motion.dynamic?(ctx.motion.loading?'Loading… Click to cancel':'Stop dynamic preview (Esc)'):

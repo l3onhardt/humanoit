@@ -1,0 +1,31 @@
+name: Sync Humanoit releases
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: sync-humanoit-main
+
+jobs:
+  sync:
+    if: github.repository == 'l3onhardt/humanoit' && github.ref == 'refs/heads/i18n'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fast-forward main from azakhary/humanoit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          upstream=azakhary/humanoit
+          source=$(gh api "repos/$upstream/commits/main" --jq .sha)
+          current=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$source" != "$current" ]]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/main" -f sha="$source" -F force=false
+          fi
+          echo "Upstream main at $source" >> "$GITHUB_STEP_SUMMARY"
+          echo "[Review changes for i18n]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/i18n...main)" >> "$GITHUB_STEP_SUMMARY"

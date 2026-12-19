@@ -2,6 +2,7 @@
 // using the active Three camera whenever the stage renders.
 import {attr,button,div} from '../ui.js'
 import {views} from '../../studio/view.js'
+import {updateLabel} from '../../i18n/index.js'
 const axes=[['x','#ee5a6b','left','right'],['y','#93d13f','top','bottom'],['z','#4a96ec','front','back']]
 function svg(tag,cls,props){
   const el=document.createElementNS('http://www.w3.org/2000/svg',tag)
@@ -43,7 +44,7 @@ export function navigation(ctx){
   function update(){
     const camera=ctx.stage.camera
     const projection=camera.isOrthographicCamera?'Ortho':'Persp'
-    if(mode.textContent!==projection)mode.textContent=projection
+    updateLabel(mode,projection)
     const m=camera.matrixWorldInverse.elements
     const key=camera.quaternion.toArray().join()
     if(key===last)return

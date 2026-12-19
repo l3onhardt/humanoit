@@ -2,6 +2,7 @@ import {attr,button,div,h,icon,info,span,toggle,tool} from './ui.js'
 import {installInstructions} from '../platform/web/install-instructions.js'
 import {editorFileSize} from './editor-file-size.js'
 import {accessNotice} from './companion-access.js'
+import {languagePicker,updateLabel} from '../i18n/index.js'
 import './companion-dialog.css'
 
 function setup(key,platform){
@@ -73,7 +74,7 @@ export function showCompanion({feature,platform,install,connect,watch,signal,rem
     const title='Humanoit Companion'
     const id='companion-intro-'+(++serial)
     const dialog=attr(h('dialog','window companion-window'),{'aria-label':title,'aria-describedby':id})
-    const header=div('modal-top',h('h2','',icon('Monitor'),title),!startup&&tool('X','Close dialog',cancel))
+    const header=div('modal-top',h('h2','',icon('Monitor'),title),languagePicker(),!startup&&tool('X','Close dialog',cancel))
     const notice=accessNotice(access,signal)
     notice.id=id+'-access'
     const heading=h('h3',startup?'companion-required':'')
@@ -129,16 +130,16 @@ export function showCompanion({feature,platform,install,connect,watch,signal,rem
         (recovery?'Start Companion again to open the editor.':'Companion is required to open the editor.'):
         (recovery?'Start Companion again':feature.title||'')
       const resume=returning==='saved'?' The editor will reconnect automatically.':' Click Connect if prompted.'
-      const introText=recovery?restartText+resume:feature.description
-      if(heading.textContent!==titleText)heading.textContent=titleText
+      updateLabel(heading,titleText)
       heading.hidden=!titleText
-      if(description.textContent!==introText)description.textContent=introText
+      if(recovery)description.replaceChildren(restartText,resume)
+      else updateLabel(description,feature.description)
       if(reconnect){
         reconnect.hidden=needsAccess||recovery
         const input=preference.querySelector('input')
         input.disabled=busy
         const hint=!input.checked?'Only for this session.':status.supportsRemember===false?'Update to reconnect after restarts.':'Until you disconnect.'
-        if(duration.textContent!==hint)duration.textContent=hint
+        updateLabel(duration,hint)
       }
       builds.classList.toggle('recovering',recovery)
       // Cloth setup restarts Companion. Keep the instructions visible during the restart.
@@ -150,12 +151,12 @@ export function showCompanion({feature,platform,install,connect,watch,signal,rem
       reinstall.hidden=!install||!canExpand||busy||!!instructions
       reinstall.setAttribute('aria-expanded',String(showInstall))
       const toggleLabel=showInstall?'Hide install options':'Show install options'
-      if(reinstall.lastElementChild.textContent!==toggleLabel)reinstall.lastElementChild.textContent=toggleLabel
+      updateLabel(reinstall.lastElementChild,toggleLabel)
       if(builds.hidden&&focusConnect)action.focus()
       action.className=running?'primary':'secondary'
       action.setAttribute('aria-disabled',String(busy))
       const buttonText=busy?'Connecting…':missing||recovery?'Check again':'Connect'
-      if(action.lastElementChild.textContent!==buttonText)action.lastElementChild.textContent=buttonText
+      updateLabel(action.lastElementChild,buttonText)
       current.classList.toggle('issue',!!(failure||missing))
       current.classList.toggle('ready',!!running&&!busy)
       let label=copied?'Waiting for connection…':''
@@ -183,10 +184,10 @@ export function showCompanion({feature,platform,install,connect,watch,signal,rem
       }
       // Polls that repeat the same state should stay quiet for screen readers.
       current.hidden=needsAccess||!label
-      if(state.textContent!==label)state.textContent=label
-      if(detail.textContent!==text)detail.textContent=text
+      updateLabel(state,label)
+      updateLabel(detail,text)
       const guide=busy||running&&!missing?'':instructions
-      if(help.textContent!==guide)help.textContent=guide
+      updateLabel(help,guide)
     }
     function observe(next){
       if(done||!dialog.open||access.needed)return

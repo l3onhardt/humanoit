@@ -3,6 +3,7 @@
 import {catalog,chooseFolder,projectStore} from '../project-catalog.js'
 import {h,span,div,icon,tool,button,attr,readFile} from '../ui.js'
 import {versionLabel} from './brand.js'
+import {languagePicker,translate} from '../../i18n/index.js'
 import {showAbout} from '../about.js'
 import './projects.css'
 
@@ -51,7 +52,7 @@ function folderControls(dialog,error,onChange){
   }
   function update(){
     const {projectsName:name,connected,sessionOnly}=projectStore
-    location.textContent=name||'No Projects folder selected'
+    location.replaceChildren(name?attr(span('',name),{translate:'no'}):'No Projects folder selected')
     location.title=location.textContent
     if(sessionOnly)location.append(h('small','','Folder access lasts for this tab only.'))
     else if(name&&!connected)location.append(h('small','','Access required'))
@@ -177,7 +178,7 @@ export function launcher({closed=false,open}){
   const aside=h('aside','pg-welcome-aside',
     div('pg-welcome-brand',attr(h('img'),{src:'./humanoit.png',alt:'',width:44,height:44}),
       span('pg-welcome-brand-text',span('pg-welcome-brand-name','Humanoit',versionLabel()),span('pg-welcome-brand-sub','Character editor'))),
-    button('About Humanoit',showAbout,'Info','link about-link'),
+    div('language-row',button('About Humanoit',showAbout,'Info','link about-link'),languagePicker()),
     div('pg-welcome-start',span('pg-welcome-section-label','Start'),
       start('New Project','Start with a fresh character','FilePlus2',()=>run(create),true),
       wizard,directory,templates,recent),
@@ -204,10 +205,11 @@ export function launcher({closed=false,open}){
     let selected
     for(const row of projects){
       const path=row.path
-      if(!row.name.toLowerCase().includes(query)&&!path.toLowerCase().includes(query))continue
+      const labels=row.preset?[row.name,path,translate(row.name),translate(path)]:[row.name,path]
+      if(!labels.some(label=>label.toLowerCase().includes(query)))continue
       const time=row.updated&&new Date(row.updated).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})
       const entry=attr(h('button','pg-welcome-project-row',projectIcon(row),
-        span('pg-welcome-project-copy',span('pg-welcome-project-name',row.name),span('pg-welcome-project-path',path)),
+        span('pg-welcome-project-copy',attr(span('pg-welcome-project-name',row.name),{translate:row.preset?'yes':'no'}),span('pg-welcome-project-path',path)),
         span('pg-welcome-project-open','Open',icon('ChevronRight'))),{title:time?path+' · '+time:path})
       entry.onclick=()=>run(()=>open(row))
       const select=()=>{selected?.classList.remove('selected');selected=entry;entry.classList.add('selected')}

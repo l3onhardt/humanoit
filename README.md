@@ -1,5 +1,7 @@
 <h1 align="center">Humanoit</h1>
 
+**简体中文 / English** · 本分支提供可切换的编辑器语言包。中文浏览器会自动启用简体中文，也可以在项目首页、Companion 连接窗口或编辑器设置中切换。[中文安装与同步说明](docs/zh-CN.md) · [简体中文语言包](src/i18n/zh-CN.json) · [上游仓库](https://github.com/azakhary/humanoit)
+
 <p align="center">Shape, dress and animate 3D characters in your browser.</p>
 
 [![A character’s eyes follow the cursor in Humanoit’s eye motion editor](docs/images/eye-motion.webp)][demo]
